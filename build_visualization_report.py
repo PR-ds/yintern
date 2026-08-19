@@ -329,7 +329,7 @@ def build_visualization_report():
         "Percentage of Patients above 140 mmHg (Stage-1 Hypertension): 34.17%"
     )
     add_output_block(doc, out_f1, "R Summary Output: Systolic BP Distribution")
-    add_image_figure(doc, "fig1_sysbp_distribution.png", "Figure 1: Histogram and Kernel Density Curve of Systolic BP with Clinical Risk Annotations")
+    add_image_figure(doc, "fig1_sysbp_distribution.jpg", "Figure 1: Histogram and Kernel Density Curve of Systolic BP with Clinical Risk Annotations")
     
     add_paragraph(
         doc,
@@ -369,7 +369,7 @@ def build_visualization_report():
         "6       Current      Female    29.45   5.70      29.1"
     )
     add_output_block(doc, out_f2, "R Summary Output: BMI Subgroup Diagnostics")
-    add_image_figure(doc, "fig2_faceted_bmi_boxplot.png", "Figure 2: Body Mass Index (BMI) Distributions by Smoking Status Faceted across Gender")
+    add_image_figure(doc, "fig2_faceted_bmi_boxplot.jpg", "Figure 2: Body Mass Index (BMI) Distributions by Smoking Status Faceted across Gender")
     
     add_paragraph(
         doc,
@@ -403,7 +403,7 @@ def build_visualization_report():
         "Model 2 (High Risk Group): Systolic_BP = 114.15 + 0.468 * Age (R² = 0.245, p < 0.001)"
     )
     add_output_block(doc, out_f3, "R Linear Model Output: Systolic BP ~ Age")
-    add_image_figure(doc, "fig3_age_vs_sysbp_scatter.png", "Figure 3: Age vs. Systolic Blood Pressure Scatterplot Layered by Cardiovascular Risk & Regression Trends")
+    add_image_figure(doc, "fig3_age_vs_sysbp_scatter.jpg", "Figure 3: Age vs. Systolic Blood Pressure Scatterplot Layered by Cardiovascular Risk & Regression Trends")
     
     add_paragraph(
         doc,
@@ -440,7 +440,7 @@ def build_visualization_report():
         "Current        |    51.75%    |    48.25%"
     )
     add_output_block(doc, out_f4, "R Output: Proportional Risk Cross-Tabulation")
-    add_image_figure(doc, "fig4_proportional_risk_bar.png", "Figure 4: 100% Proportional Stacked Bar Chart Illustrating Cardiovascular Risk Breakdown by Smoking Status")
+    add_image_figure(doc, "fig4_proportional_risk_bar.jpg", "Figure 4: 100% Proportional Stacked Bar Chart Illustrating Cardiovascular Risk Breakdown by Smoking Status")
     
     add_paragraph(
         doc,
@@ -478,7 +478,7 @@ def build_visualization_report():
         "2023-01   |          212.9           |        104.7"
     )
     add_output_block(doc, out_f5, "R Time Series Diagnostics")
-    add_image_figure(doc, "fig5_time_series_trend.png", "Figure 5: Time Series Dual-Line Chart of Mean Cholesterol and Fasting Glucose Telemetry (2021–2023)")
+    add_image_figure(doc, "fig5_time_series_trend.jpg", "Figure 5: Time Series Dual-Line Chart of Mean Cholesterol and Fasting Glucose Telemetry (2021–2023)")
     
     add_paragraph(
         doc,
@@ -515,7 +515,7 @@ def build_visualization_report():
         "High (>4 hrs/wk)     |     $78,500       |    $42,200"
     )
     add_output_block(doc, out_f6, "R Output: Income Diagnostics across Exercise Tiers")
-    add_image_figure(doc, "fig6_income_exercise_violin.png", "Figure 6: Hybrid Violin Plot with Embedded Inner Boxplots Displaying Income Distribution across Exercise Tiers")
+    add_image_figure(doc, "fig6_income_exercise_violin.jpg", "Figure 6: Hybrid Violin Plot with Embedded Inner Boxplots Displaying Income Distribution across Exercise Tiers")
     
     add_paragraph(
         doc,
@@ -551,7 +551,7 @@ def build_visualization_report():
         "4. Exercise_Hours <-> BMI:           r = -0.245 (Inverse Negative)"
     )
     add_output_block(doc, out_f7, "R Output: Pearson Correlation Coefficients")
-    add_image_figure(doc, "fig7_correlation_tilemap.png", "Figure 7: Annotated Pearson Correlation Heatmap Matrix across Continuous Features")
+    add_image_figure(doc, "fig7_correlation_tilemap.jpg", "Figure 7: Annotated Pearson Correlation Heatmap Matrix across Continuous Features")
     
     add_paragraph(
         doc,
@@ -586,7 +586,7 @@ def build_visualization_report():
         "Panel D: Socioeconomic Income by Exercise Tier (High Tier Median: $78,500)"
     )
     add_output_block(doc, out_f8, "R Summary Output: Executive Dashboard Component Metrics")
-    add_image_figure(doc, "fig8_executive_dashboard.png", "Figure 8: Integrated 4-Panel Executive Clinical Telemetry Dashboard Combining Primary Health Metrics")
+    add_image_figure(doc, "fig8_executive_dashboard.jpg", "Figure 8: Integrated 4-Panel Executive Clinical Telemetry Dashboard Combining Primary Health Metrics")
     
     add_paragraph(
         doc,

@@ -396,7 +396,7 @@ def build_report():
     add_code_block(doc, code_impute, "R Code: Missing Value Imputation Pipeline")
     
     # Missing value chart figure
-    add_image_figure(doc, "01_missing_data_chart.png", "Figure 1: Comparison of Missing (NA) Counts per Variable Before and After Imputation")
+    add_image_figure(doc, "01_missing_data_chart.jpg", "Figure 1: Comparison of Missing (NA) Counts per Variable Before and After Imputation")
     
     add_heading_2(doc, "2.2 Categorical String Standardization & Factor Encoding")
     add_paragraph(
@@ -457,7 +457,7 @@ def build_report():
     )
     add_output_block(doc, output_outlier, "R Console Log: Outlier Mitigation Summary")
     
-    add_image_figure(doc, "02_outlier_boxplots.png", "Figure 2: Boxplots Demonstrating Outlier Suppression in Systolic Blood Pressure via Winsorization")
+    add_image_figure(doc, "02_outlier_boxplots.jpg", "Figure 2: Boxplots Demonstrating Outlier Suppression in Systolic Blood Pressure via Winsorization")
     
     add_heading_2(doc, "2.4 Feature Scaling & Normalization (Min-Max vs. Z-Score)")
     add_paragraph(
@@ -525,7 +525,7 @@ def build_report():
         "Figure 3 illustrates the frequency distributions for Age, BMI, and Min-Max Normalized Systolic BP."
     )
     
-    add_image_figure(doc, "03_univariate_distributions.png", "Figure 3: Histograms and Kernel Density Estimation Plots of Key Cleaned Clinical Metrics")
+    add_image_figure(doc, "03_univariate_distributions.jpg", "Figure 3: Histograms and Kernel Density Estimation Plots of Key Cleaned Clinical Metrics")
     
     add_heading_2(doc, "3.3 Bivariate Risk Factor Analysis")
     add_paragraph(
@@ -545,7 +545,7 @@ def build_report():
     r_b2.font.bold = True
     bullet_b2.add_run("Current smokers in the upper age quartile (> 60 years) displayed the highest combined prevalence of hypertensive systolic pressure (> 140 mmHg).")
     
-    add_image_figure(doc, "04_bivariate_risk_analysis.png", "Figure 4: Bivariate Distribution of Systolic Blood Pressure across Heart Disease Risk Categories and Age")
+    add_image_figure(doc, "04_bivariate_risk_analysis.jpg", "Figure 4: Bivariate Distribution of Systolic Blood Pressure across Heart Disease Risk Categories and Age")
     
     add_heading_2(doc, "3.4 Pearson Correlation Matrix Analysis")
     add_paragraph(
@@ -573,7 +573,7 @@ def build_report():
     )
     add_output_block(doc, output_cor, "R Console Log: Pearson Correlation Coefficients")
     
-    add_image_figure(doc, "05_correlation_heatmap.png", "Figure 5: Pearson Correlation Heatmap across Continuous Clinical Features")
+    add_image_figure(doc, "05_correlation_heatmap.jpg", "Figure 5: Pearson Correlation Heatmap across Continuous Clinical Features")
     
     # Section 4: Key Insights & Conclusions
     add_heading_1(doc, "4. Key Insights & Operational Recommendations")
