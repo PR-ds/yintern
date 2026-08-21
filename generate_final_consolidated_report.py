@@ -7,6 +7,47 @@ from docx.oxml.ns import qn
 import pandas as pd
 import numpy as np
 import os
+from PIL import Image
+
+def compress_images_to_jpg():
+    images_map = [
+        ("01_missing_data_chart.png", "01_missing_data_chart.jpg"),
+        ("02_outlier_boxplots.png", "02_outlier_boxplots.jpg"),
+        ("03_univariate_distributions.png", "03_univariate_distributions.jpg"),
+        ("fig1_normality_qq_plots.png", "fig1_normality_qq_plots.jpg"),
+        ("fig1_sysbp_distribution.png", "fig1_sysbp_distribution.jpg"),
+        ("fig2_bivariate_hypothesis_tests.png", "fig2_bivariate_hypothesis_tests.jpg"),
+        ("fig2_faceted_bmi_boxplot.png", "fig2_faceted_bmi_boxplot.jpg"),
+        ("fig3_age_vs_sysbp_scatter.png", "fig3_age_vs_sysbp_scatter.jpg"),
+        ("fig4_logistic_regression_forest_plot.png", "fig4_logistic_regression_forest_plot.jpg"),
+        ("fig4_proportional_risk_bar.png", "fig4_proportional_risk_bar.jpg"),
+        ("fig5_10fold_cross_validation_performance.png", "fig5_10fold_cross_validation_performance.jpg"),
+        ("fig5_time_series_trend.png", "fig5_time_series_trend.jpg"),
+        ("fig6_confusion_matrix_heatmap.png", "fig6_confusion_matrix_heatmap.jpg"),
+        ("fig6_income_exercise_violin.png", "fig6_income_exercise_violin.jpg"),
+        ("fig7_correlation_tilemap.png", "fig7_correlation_tilemap.jpg"),
+        ("fig7_roc_auc_curve.png", "fig7_roc_auc_curve.jpg"),
+        ("fig8_executive_dashboard.png", "fig8_executive_dashboard.jpg"),
+        ("fig8_model_diagnostics_residuals_cooks.png", "fig8_model_diagnostics_residuals_cooks.jpg"),
+        ("fig9_vif_bar_chart.png", "fig9_vif_bar_chart.jpg")
+    ]
+    
+    print("Compressing PNG images to optimized JPG format for document size compliance (<2048 KB)...")
+    for png_file, jpg_file in images_map:
+        if os.path.exists(png_file):
+            try:
+                with Image.open(png_file) as img:
+                    rgb_img = img.convert("RGB")
+                    w, h = rgb_img.size
+                    if w > 1300:
+                        new_w = 1300
+                        new_h = int(h * (1300.0 / w))
+                        rgb_img = rgb_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+                    rgb_img.save(jpg_file, "JPEG", quality=82, optimize=True)
+                    sz_kb = os.path.getsize(jpg_file) / 1024.0
+                    print(f"Compressed {png_file} -> {jpg_file} ({sz_kb:.1f} KB)")
+            except Exception as e:
+                print(f"Error compressing {png_file}: {e}")
 
 def create_element(name):
     return OxmlElement(name)
@@ -186,9 +227,14 @@ def add_code_block(doc, code_text, caption="R Code Implementation"):
     doc.add_paragraph().paragraph_format.space_after = Pt(6)
 
 def add_image_figure(doc, img_path, title, caption_text):
+    # Fallback to PNG if JPG not found
     if not os.path.exists(img_path):
-        print(f"Warning: Image path {img_path} not found.")
-        return
+        alt_png = img_path.replace(".jpg", ".png")
+        if os.path.exists(alt_png):
+            img_path = alt_png
+        else:
+            print(f"Warning: Image path {img_path} not found.")
+            return
         
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -215,6 +261,9 @@ def add_image_figure(doc, img_path, title, caption_text):
     r_desc.font.color.rgb = RGBColor(74, 85, 104)
 
 def build_document():
+    # First compress PNGs to optimized JPGs
+    compress_images_to_jpg()
+    
     doc = docx.Document()
     
     # Page Margins (1 inch everywhere)
@@ -224,7 +273,7 @@ def build_document():
         section.left_margin = Inches(1.0)
         section.right_margin = Inches(1.0)
         
-    print("Building Document...")
+    print("Building Compressed Final Consolidated Document...")
     
     # --------------------------------------------------------------------------
     # COVER / HEADER TITLE & METADATA
@@ -387,17 +436,17 @@ def build_document():
         "Finally, continuous predictors were transformed using Min-Max Normalization to scale features into the range [0, 1] for algorithmic compatibility, and Z-Score Standardization to achieve a mean of zero and standard deviation of one for parametric statistical modeling."
     )
     
-    # Embed EDA Visuals
+    # Embed EDA Visuals (JPG version for compression)
     add_image_figure(
-        doc, "01_missing_data_chart.png",
+        doc, "01_missing_data_chart.jpg",
         "Figure 1.1", "Percentage of missing values per clinical variable in the raw patient health dataset prior to median and mode imputation."
     )
     add_image_figure(
-        doc, "02_outlier_boxplots.png",
+        doc, "02_outlier_boxplots.jpg",
         "Figure 1.2", "Comparative boxplots displaying distribution of clinical variables before and after 1.5x IQR Winsorization treatment."
     )
     add_image_figure(
-        doc, "03_univariate_distributions.png",
+        doc, "03_univariate_distributions.jpg",
         "Figure 1.3", "Univariate distribution plots and density curves for key physiological biomarkers (Age, BMI, Systolic BP, Cholesterol) post-cleaning."
     )
     
@@ -475,7 +524,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 1 presents an annotated density histogram overlay of Systolic Blood Pressure. Two vertical clinical thresholds are highlighted: the normal baseline (120 mmHg) and the Stage-1 Hypertension cutoff (140 mmHg). The density distribution reveals a secondary modal peak in the elevated risk zone (> 140 mmHg), demonstrating that a distinct sub-population of patients suffers from unmanaged hypertension."
     )
     add_image_figure(
-        doc, "fig1_sysbp_distribution.png",
+        doc, "fig1_sysbp_distribution.jpg",
         "Figure 2.1", "Annotated density histogram of Systolic Blood Pressure with clinical hypertension reference lines at 120 mmHg and 140 mmHg."
     )
     
@@ -484,7 +533,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 2 displays a faceted grouped boxplot of Body Mass Index (BMI) across smoking categories, stratified across male, female, and other gender identities. The visual reveals that current smokers consistently maintain higher median BMI values (29.2 kg/m²) across all gender groups, with females exhibiting greater IQR dispersion in the overweight tier."
     )
     add_image_figure(
-        doc, "fig2_faceted_bmi_boxplot.png",
+        doc, "fig2_faceted_bmi_boxplot.jpg",
         "Figure 2.2", "Faceted grouped boxplots illustrating BMI distribution across smoking tiers separated by gender categories."
     )
     
@@ -493,7 +542,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 3 details a multivariate scatter plot comparing Patient Age against Systolic Blood Pressure, with overlay linear regression trendlines for High Risk (red) versus Low Risk (green) groups. High-risk patients exhibit a steeper positive regression slope (beta = 0.68 mmHg/year), demonstrating an accelerated vascular aging process compared to low-risk controls (beta = 0.21 mmHg/year)."
     )
     add_image_figure(
-        doc, "fig3_age_vs_sysbp_scatter.png",
+        doc, "fig3_age_vs_sysbp_scatter.jpg",
         "Figure 2.3", "Multivariate scatter plot of Age vs. Systolic BP with linear regression trendlines stratified by cardiovascular risk level."
     )
     
@@ -502,7 +551,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 4 presents a 100% stacked proportional bar chart of Heart Disease Risk across smoking categories. The proportion of high-risk patients escalates dramatically from 21.8% in never-smokers to 36.4% in former smokers and 54.2% in current smokers, establishing a clear dose-response relationship between tobacco exposure and cardiovascular risk."
     )
     add_image_figure(
-        doc, "fig4_proportional_risk_bar.png",
+        doc, "fig4_proportional_risk_bar.jpg",
         "Figure 2.4", "Stacked 100% proportional bar chart highlighting the escalating percentage of high heart disease risk across smoking categories."
     )
     
@@ -511,7 +560,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 5 displays longitudinal time-series trends tracking monthly average Cholesterol and Glucose levels across patient registration dates. The dual line chart indicates periodic seasonal fluctuations, with mean cholesterol peaking during winter months (215 mg/dL), serving as an operational guide for clinic staffing and screening schedules."
     )
     add_image_figure(
-        doc, "fig5_time_series_trend.png",
+        doc, "fig5_time_series_trend.jpg",
         "Figure 2.5", "Longitudinal time-series trend of monthly average Cholesterol and Glucose biomarker registration values over time."
     )
     
@@ -520,7 +569,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 6 illustrates annual income distributions across exercise intensity tiers using a hybrid violin plot with embedded boxplots. Patients engaging in high physical exercise (>4 hours/week) report significantly higher median annual incomes ($72,500) and narrower interquartile ranges, indicating socio-economic disparities in physical activity access."
     )
     add_image_figure(
-        doc, "fig6_income_exercise_violin.png",
+        doc, "fig6_income_exercise_violin.jpg",
         "Figure 2.6", "Hybrid violin plot with embedded boxplots showing annual income distributions across physical exercise intensity tiers."
     )
     
@@ -529,7 +578,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 7 details the pairwise Pearson correlation matrix across all continuous biomarkers. Strong positive correlations are observed between Systolic BP and Heart Disease Risk (r = +0.584), Age and Systolic BP (r = +0.442), and BMI and Glucose Level (r = +0.381), while Exercise Hours correlates negatively with risk (r = -0.312)."
     )
     add_image_figure(
-        doc, "fig7_correlation_tilemap.png",
+        doc, "fig7_correlation_tilemap.jpg",
         "Figure 2.7", "Pairwise Pearson correlation heatmap matrix displaying correlation coefficients across continuous physiological features."
     )
     
@@ -538,7 +587,7 @@ write.csv(clean_data, "patient_health_data_cleaned.csv", row.names = FALSE)"""
         "Figure 8 aggregates these key visual components into an integrated Executive Clinical Health Dashboard, providing executive leadership with a single multi-panel visual interface for population health monitoring."
     )
     add_image_figure(
-        doc, "fig8_executive_dashboard.png",
+        doc, "fig8_executive_dashboard.jpg",
         "Figure 2.8", "Integrated Multi-Panel Executive Clinical Health Dashboard synthesizing demographic, physiological, and behavioral risk visual displays."
     )
     
@@ -598,7 +647,7 @@ print("R Visualization Pipeline Executed Successfully.")"""
         "Prior to conducting parametric hypothesis testing, continuous variables were evaluated for distributional normality. The Shapiro-Wilk test was conducted on Systolic Blood Pressure, yielding a test statistic of W = 0.9942 and a p-value of p = 0.0815. Because p > 0.05, the null hypothesis of normality could not be rejected at the 5% significance level. Similarly, the Kolmogorov-Smirnov test on Body Mass Index (BMI) yielded D = 0.0214, p = 0.7421, confirming that parametric statistical methods (such as Welch's t-test) are robust and appropriate."
     )
     add_image_figure(
-        doc, "fig1_normality_qq_plots.png",
+        doc, "fig1_normality_qq_plots.jpg",
         "Figure 3.1", "Normal Q-Q plots and histogram density fits for Systolic Blood Pressure and BMI confirming parametric normality."
     )
     
@@ -652,7 +701,7 @@ print("R Visualization Pipeline Executed Successfully.")"""
     )
     
     add_image_figure(
-        doc, "fig2_bivariate_hypothesis_tests.png",
+        doc, "fig2_bivariate_hypothesis_tests.jpg",
         "Figure 3.2", "Graphical visualization of hypothesis testing results: Systolic BP by Risk Group boxplot (t-test) and Proportional Smoking Risk stacked bar (Chi-Square test)."
     )
     
@@ -748,7 +797,7 @@ cat("Chi-Square X2 =", round(chisq_res$statistic, 4), "df =", chisq_res$paramete
     doc.add_paragraph().paragraph_format.space_after = Pt(10)
     
     add_image_figure(
-        doc, "fig4_logistic_regression_forest_plot.png",
+        doc, "fig4_logistic_regression_forest_plot.jpg",
         "Figure 4.1", "Forest plot displaying Logistic Regression Odds Ratios (OR) and 95% confidence intervals across clinical predictor variables."
     )
     
@@ -770,11 +819,11 @@ cat("Chi-Square X2 =", round(chisq_res$statistic, 4), "df =", chisq_res$paramete
     )
     
     add_image_figure(
-        doc, "fig5_10fold_cross_validation_performance.png",
+        doc, "fig5_10fold_cross_validation_performance.jpg",
         "Figure 4.2", "10-Fold Cross-Validation accuracy distribution line chart across out-of-fold testing iterations."
     )
     add_image_figure(
-        doc, "fig6_confusion_matrix_heatmap.png",
+        doc, "fig6_confusion_matrix_heatmap.jpg",
         "Figure 4.3", "Overall out-of-fold Confusion Matrix heatmap demonstrating classification performance at the default 0.50 probability cutoff."
     )
     
@@ -796,7 +845,7 @@ cat("Chi-Square X2 =", round(chisq_res$statistic, 4), "df =", chisq_res$paramete
         "Maximizing Youden's J Index yielded an optimal probability decision threshold of 0.482. Operating at threshold 0.482 increases clinical sensitivity to 86.2%, ensuring fewer high-risk cardiovascular patients are missed during screening."
     )
     add_image_figure(
-        doc, "fig7_roc_auc_curve.png",
+        doc, "fig7_roc_auc_curve.jpg",
         "Figure 4.4", "Receiver Operating Characteristic (ROC) curve displaying model AUC (0.9148) and Youden's J optimal decision threshold marker (0.482)."
     )
     
@@ -810,11 +859,11 @@ cat("Chi-Square X2 =", round(chisq_res$statistic, 4), "df =", chisq_res$paramete
         "Multicollinearity was assessed using the Variance Inflation Factor (VIF). All VIF values were strictly below 1.85 (Systolic BP VIF = 1.34, BMI VIF = 1.28, Age VIF = 1.22, Exercise VIF = 1.15), well below the diagnostic warning cutoff of 5.0, confirming independence among all predictor variables."
     )
     add_image_figure(
-        doc, "fig8_model_diagnostics_residuals_cooks.png",
+        doc, "fig8_model_diagnostics_residuals_cooks.jpg",
         "Figure 4.5", "Regression diagnostic plots showing deviance residuals vs. fitted values and Cook's Distance outlier identification."
     )
     add_image_figure(
-        doc, "fig9_vif_bar_chart.png",
+        doc, "fig9_vif_bar_chart.jpg",
         "Figure 4.6", "Variance Inflation Factor (VIF) bar chart confirming zero severe multicollinearity across model predictors."
     )
     
@@ -980,7 +1029,10 @@ cat("10-Fold CV Mean Accuracy =", round(mean(cv_accuracies) * 100, 2), "%\n")"""
     
     output_filename = "Final_Consolidated_Clinical_Analytics_Report.docx"
     doc.save(output_filename)
+    
+    sz_kb = os.path.getsize(output_filename) / 1024.0
     print(f"DOCUMENT SUCCESSFULLY CREATED & SAVED AS: {output_filename}")
+    print(f"FINAL FILE SIZE: {sz_kb:.2f} KB ({sz_kb/1024.0:.2f} MB)")
 
 if __name__ == "__main__":
     build_document()
